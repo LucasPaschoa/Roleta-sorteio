@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roleta de Sorteio - Azul Cargo Express</title>
+<style>
+  :root {
+    --azul: #0033A0;
+    --azul-claro: #007BFF;
+    --amarelo: #FFC72C;
+    --cinza: #f3f5f9;
+  }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: var(--cinza);
+    color: var(--azul);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    color: var(--azul);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .wheel {
+    position: relative;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    border: 10px solid var(--azul);
+    overflow: hidden;
+    transition: transform 5s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  .segment {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    top: 50%;
+    left: 50%;
+    transform-origin: 0% 0%;
+    background: var(--azul-claro);
+    color: white;
+    text-align: right;
+    padding-right: 8px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .pointer {
+    width: 0;
+    height: 0;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-bottom: 25px solid var(--amarelo);
+    margin-top: 10px;
+  }
+
+  button {
+    margin-top: 25px;
+    padding: 12px 24px;
+    background: var(--azul);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  button:hover {
+    background: var(--azul-claro);
+  }
+
+  #winner {
+    margin-top: 30px;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--azul);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>Roleta Azul Cargo Express</h1>
+<div class="pointer"></div>
+<div class="wheel" id="wheel"></div>
+<button id="spin">Girar Roleta</button>
+<div id="winner"></div>
+
+<script>
+const participants = [
+  "KM CARGO – LIMA","KM CARGO – REYNALDO OLIVEIRA",
+  "AEROSOFT – SERGIO DE PAULA","AEROSOFT – RODRIGO TREVIZAN",
+  "BRINGER – THIAGO BONFIM","BRINGER – FERNANDO NOVAES",
+  "FEDEX – ARLITA FREITAS","FEDEX – CRISTIANE GONÇALVES",
+  "SOLISTICA – REINALDO","SOLISTICA – FABIO CARMONA",
+  "VTC – ALEXANDRE TOLEDO","JAMEF – ALINE VENUTO",
+  "UNICARGO – MARCO GOMES","ITAGUARY – CELESTINO","ITAGUARY – ANDERSON",
+  "LOGGO – PRISCILA REGO","TRANSMODEL – WAGNER SANTANA","TRANSMODEL – MARCELO SOUZA",
+  "TRANSMODEL – SERGIO FAVARON","TRANSBRITO – DOUGLAS RAFAEL","WIKILOG – HUGO",
+  "FULL TIME – EDUARDO ALVES","PIQUETUR – JULIO ROSSI","DHL – RAPHAEL NISTAL",
+  "NEXUS – CARLOS LAURENTI","PROMPT – KATIA BRIANTE","PROMPT – EVANDRO",
+  "IBL – FERNANDO BALBINO","OSSEL – GUSTAVO","OSSEL – WALDINEI",
+  "AJC – NOELIA","CARGOCENTER – JULIANO",
+  "VIA EXPRESSA – ALESSANDRO TROMBINI","VIA EXPRESSA – IGOR COUTINHO",
+  "PONTUAL – DAYANE","MEGAKART – ALEX MORAES","CADENZA – CLEIDE GOMES",
+  "FINTRANS – VALTER","FINTRANS – CONSTANTINO",
+  "EXTRALOG – FILADELFO","EXTRALOG – WILSON","EXTRALOG – ARTHUR",
+  "EXTRALOG – GABRIEL","EXTRALOG – ALEXANDRE","EXTRALOG – ULISSES",
+  "MR CARGAS – LUCIANO SOUZA","CONEXLOG – JULIO CESAR",
+  "V&L CARGO – VICTOR SANTIAGO","UNIFLEX – ALINE BELMONTE",
+  "ARKLOG – BERNARDO ARAUJO","MR CARGAS – LUCIANO SOUZA"
+];
+
+let remaining = [...participants];
+let spinning = false;
+
+const wheel = document.getElementById('wheel');
+const spinBtn = document.getElementById('spin');
+const winnerDisplay = document.getElementById('winner');
+
+function drawWheel() {
+  wheel.innerHTML = '';
+  const count = remaining.length;
+  remaining.forEach((name, i) => {
+    const seg = document.createElement('div');
+    seg.className = 'segment';
+    const angle = (360 / count) * i;
+    seg.style.transform = `rotate(${angle}deg) skewY(${90 - 360 / count}deg)`;
+    seg.style.background = i % 2 ? 'var(--azul-claro)' : 'var(--azul)';
+    seg.textContent = name;
+    wheel.appendChild(seg);
+  });
+}
+
+function spinWheel() {
+  if (spinning || remaining.length === 0) return;
+  spinning = true;
+
+  const winnerIndex = Math.floor(Math.random() * remaining.length);
+  const winner = remaining[winnerIndex];
+
+  const spins = 5 + Math.random() * 2;
+  const degreesPerSegment = 360 / remaining.length;
+  const stopAngle = 360 - (winnerIndex * degreesPerSegment) - degreesPerSegment / 2;
+  const rotation = spins * 360 + stopAngle;
+
+  wheel.style.transform = `rotate(${rotation}deg)`;
+
+  setTimeout(() => {
+    spinning = false;
+    winnerDisplay.textContent = `🎉 Sorteado: ${winner}`;
+    remaining.splice(winnerIndex, 1);
+    drawWheel();
+    if (remaining.length === 0) {
+      spinBtn.disabled = true;
+      spinBtn.textContent = "Sorteio Encerrado";
+    }
+  }, 5200);
+}
+
+spinBtn.addEventListener('click', spinWheel);
+drawWheel();
+</script>
+
+</body>
+</html>
